@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="An interactive SQL study on when a parking app should show other parking options, using public Birmingham records.">
+  <meta name="theme-color" content="#f2ecd9">
+  <title>Parking at arrival | A SQL case study</title>
+  <link rel="stylesheet" href="./assets/style.css">
+  <script src="./assets/results.js" defer></script>
+  <script src="./assets/site.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="masthead">
+    <div class="page-width masthead-inner">
+      <a class="wordmark" href="#main"><span class="parking-mark" aria-hidden="true">P</span> Parking at arrival</a>
+      <nav aria-label="Main">
+        <a href="#explore">Results</a>
+        <a href="#method">SQL</a>
+        <a href="#sources">Data</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="page-width hero" aria-labelledby="hero-title">
+      <div class="hero-type">
+        <p class="kicker">A parking availability study</p>
+        <h1 id="hero-title">Will there<br>be a space?</h1>
+      </div>
+      <div class="hero-note">
+        <p class="location">Birmingham, UK<br>Oct–Dec 2016</p>
+        <p>A space free now might be taken when you arrive. When should a parking app show you a backup?</p>
+      </div>
+
+      <figure class="parking-slip" aria-label="Two readings from car park BHMEURBRD01">
+        <div class="slip-header">
+          <p>Car park <strong id="example-park">BHMEURBRD01</strong></p>
+          <p><time datetime="2016-12-01">1 Dec 2016</time> <span aria-hidden="true">/</span> 33 min apart</p>
+        </div>
+        <div class="comparison">
+          <div class="observation">
+            <div class="observation-reading">
+              <p class="observation-time" id="example-first-time">10:25</p>
+              <p class="availability"><strong id="example-first-spaces">15</strong> <span>spaces free</span></p>
+            </div>
+            <div class="bay-grid" id="bays-first" aria-hidden="true"></div>
+          </div>
+          <div class="observation end-observation">
+            <div class="observation-reading">
+              <p class="observation-time" id="example-next-time">10:58</p>
+              <p class="availability"><strong id="example-next-spaces">0</strong> <span>spaces free</span></p>
+            </div>
+            <div class="bay-grid" id="bays-next" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption>Solid squares represent free spaces in these two recorded readings.</figcaption>
+      </figure>
+    </section>
+
+    <section class="page-width explorer" id="explore" aria-labelledby="explore-title">
+      <div class="section-title">
+        <h2 id="explore-title">How early is too early?</h2>
+        <p>Compare when a backup link would appear. A higher cutoff catches more near-full readings and shows the link more often.</p>
+      </div>
+
+      <div class="experiment">
+        <aside class="control-rail" aria-label="Change the comparison">
+          <div class="filters">
+            <fieldset>
+              <legend>Show at or below</legend>
+              <div class="number-options">
+                <label><input type="radio" name="threshold" value="10"><span>10</span></label>
+                <label><input type="radio" name="threshold" value="20" checked><span>20</span></label>
+                <label><input type="radio" name="threshold" value="30"><span>30</span></label>
+              </div>
+              <p class="control-unit">free spaces</p>
+            </fieldset>
+            <fieldset>
+              <legend>Readings from</legend>
+              <div class="period-options">
+                <label><input type="radio" name="period" value="Oct-Nov"><span>Oct–Nov</span></label>
+                <label><input type="radio" name="period" value="Dec" checked><span>Dec</span></label>
+              </div>
+            </fieldset>
+          </div>
+          <p class="definition"><strong>Near-full</strong> means five or fewer spaces at the next reading, 20–40 minutes later. The comparison starts with more than five spaces free.</p>
+        </aside>
+
+        <div class="results">
+          <noscript><p>See all comparisons in the <a href="./analysis/field_notes.md" download>study notes</a>.</p></noscript>
+          <table class="threshold-table">
+            <caption>What each rule catches</caption>
+            <thead>
+              <tr>
+                <th scope="col">Cutoff</th>
+                <th scope="col">Near-full readings flagged</th>
+                <th scope="col">Prompts</th>
+              </tr>
+            </thead>
+            <tbody id="threshold-chart"></tbody>
+          </table>
+
+          <div class="selected-panel" aria-live="polite" aria-atomic="true">
+            <div class="selected-header">
+              <h3 id="selected-title">20-space rule</h3>
+              <p id="selected-period">December 2016</p>
+            </div>
+            <dl class="metric-list">
+              <div>
+                <dt>Upcoming near-full readings flagged</dt>
+                <dd id="metric-coverage">25 of 47</dd>
+              </div>
+              <div>
+                <dt>Prompts followed by a near-full reading</dt>
+                <dd id="metric-precision">25 of 142</dd>
+              </div>
+            </dl>
+            <p class="selected-note" id="selected-note">117 prompts were followed by a reading with more than five free spaces.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="decision" aria-labelledby="decision-title">
+      <div class="page-width decision-inner">
+        <div>
+          <h2 id="decision-title">Test an inline link</h2>
+          <p>In December, 25 of the 142 readings flagged by the 20-space rule were followed by near-full conditions. I’d test a quiet link near the last reported count. A push alert would need stronger evidence.</p>
+        </div>
+        <figure class="example-copy">
+          <figcaption>Proposed parking card copy</figcaption>
+          <blockquote>15 spaces last reported<br><strong>See other parking</strong></blockquote>
+        </figure>
+      </div>
+    </section>
+
+    <section class="page-width method" id="method" aria-labelledby="method-title">
+      <div class="section-title">
+        <h2 id="method-title">The working</h2>
+        <p>Open any step to read the SQL that produced the figures.</p>
+      </div>
+
+      <div class="method-steps">
+        <details>
+          <summary>Check and clean the readings</summary>
+          <p>Start with all <strong data-audit="source_rows">35,717</strong> rows. Focus on the BHM-coded series because the source gives no mapping from labels such as “Shopping” to individual car parks. Remove exact duplicates and counts outside zero to capacity. This leaves <strong data-audit="comparable_pairs">17,873</strong> same-day pairs with the same reported capacity.</p>
+          <pre tabindex="0"><code data-query="0"></code></pre>
+        </details>
+        <details>
+          <summary>Count how often parking becomes scarce</summary>
+          <p>Start with more than five free spaces. The preparation view uses <code>LEAD</code> to find the next valid reading for the same car park. Count how often it reports five spaces or fewer. In December, this happened in <strong id="baseline-figure">47 of 4,061</strong> eligible pairs.</p>
+          <pre tabindex="0"><code data-query="1"></code></pre>
+        </details>
+        <details>
+          <summary>Compare the three thresholds</summary>
+          <p>Apply all three rules to the same readings. Count the prompts and how often each prompt is followed by a near-full reading. Separate October–November from December to see how the trade-off changes over time.</p>
+          <pre tabindex="0"><code data-query="2"></code></pre>
+        </details>
+        <details>
+          <summary>Trace the example to the original rows</summary>
+          <p>Subtract occupied spaces from reported capacity. The first reading gives 470 minus 455, or 15 free spaces. The next reading reports all 470 occupied. The rule comparison above uses all eligible pairs rather than this example alone.</p>
+          <pre tabindex="0"><code data-query="3"></code></pre>
+        </details>
+      </div>
+    </section>
+
+    </main>
+
+  <footer class="sources" id="sources">
+    <div class="page-width sources-inner">
+      <div>
+        <h2>Source files</h2>
+        <p>Historical occupancy readings from Birmingham. The records contain no drivers, trips, or bookings. A local pilot would need current availability and arrival data.</p>
+        <p class="attribution"><a href="https://archive.ics.uci.edu/dataset/482/parking%2Bbirmingham">Parking Birmingham</a> · Daniel Stolfi, UCI Machine Learning Repository · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></p>
+      </div>
+      <ul class="download-list">
+        <li><a href="./data/dataset.csv" download>Original CSV</a></li>
+        <li><a href="./data/parking.sqlite" download>SQLite database</a></li>
+        <li><a href="./analysis/02_analysis.sql" download>Analysis queries</a></li>
+        <li><a href="./analysis/01_prepare_views.sql" download>SQL preparation views</a></li>
+        <li><a href="./analysis/field_notes.md" download>Study notes and interview guide</a></li>
+      </ul>
+    </div>
+  </footer>
+</body>
+</html>
